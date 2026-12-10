@@ -1,5 +1,5 @@
 from flask import Flask, request, Response
-from datetime import datetime
+from datetime import datetime, timedelta
 import os
 
 app = Flask(__name__)
@@ -9,14 +9,16 @@ PIXEL_GIF = bytes.fromhex(
 )
 
 LOG_FILE = "log.txt"
+VN_OFFSET = timedelta(hours=7)
 
 def log_visitor(tag="pixel"):
     ip = request.headers.get("X-Forwarded-For", request.remote_addr)
     ip = ip.split(",")[0].strip()
-    time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    time = (datetime.utcnow() + VN_OFFSET).strftime("%Y-%m-%d %H:%M:%S")
     ua = request.headers.get("User-Agent", "Unknown")
+    lang = request.headers.get("Accept-Language", "Unknown")
     with open(LOG_FILE, "a", encoding="utf-8") as f:
-        f.write(f"{time} | {ip} | {ua} | {tag}\n")
+        f.write(f"{time} | {ip} | {ua} | lang={lang} | {tag}\n")
 
 @app.route("/pixel.gif")
 def pixel():
